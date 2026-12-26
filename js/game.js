@@ -159,18 +159,19 @@ const Game = (() => {
   soldierM.setColorAt(0, new THREE.Color(1, 1, 1));
   let laneFlip = 0;
   function spawn(kind) {
-    const big = kind !== 's', T = kind === 's' ? CFG.soldier : kind === 'g' ? CFG.giant : CFG.warlord, h = T.hp(S.day);
+    const big = kind !== 's', T = CFG[{ s: 'soldier', g: 'giant', w: 'warlord', b: 'breaker' }[kind]], h = T.hp(S.day);
     const e = { kind, T, s: 0, lane: big ? 0 : laneFlip++ % 2, lat: 0, hp: h, max: h, incoming: 0, x: 99, z: 0, aimY: big ? T.r * 1.1 : 0.8, face: 0, phase: Math.random() * 6, slow: 0, flash: 0, dead: false };
     e.lat = big ? 0 : LANES[e.lane] + (Math.random() - 0.5) * 0.14; e.wob = e.lat - (big ? 0 : LANES[e.lane]);
     if (big) {
-      e.obj = Models.giant(kind === 'w'); scene.add(e.obj);
+      e.obj = Models.giant(kind); scene.add(e.obj);
       e.label = document.createElement('b'); e.label.className = kind === 'w' ? 'hp boss' : 'hp'; e.label.textContent = h; $('labels').append(e.label);
+      if (kind === 'b') toast('Gate breaker! Arrows won\'t slow him');
     }
     enemies.push(e); return e;
   }
   function planWaves() {
     queue = CFG.waves(S.day).map(w => w.slice()); spawnT = gapT = 0; slain = 0;
-    total = queue.reduce((n, [k, v]) => n + ('sgw'.includes(k) ? v : 0), 0);
+    total = queue.reduce((n, [k, v]) => n + ('sgwb'.includes(k) ? v : 0), 0);
   }
   function runSpawner(dt) {
     if (!queue.length) return;
@@ -228,6 +229,7 @@ const Game = (() => {
     } else {
       Fx.burst(e.x, 1.6, e.z, 34, [0xffffff, 0xffd9d2, PAL.red, 0xffffff], 7, 0.34, 0.8); Fx.star(e.x, 2, e.z, 6);
       dropCoins(e.x, e.z, e.T.coins, 2); Sound.giant(); World.shake(0.5); freeze = 0.055;
+      const left = Math.round(World.len - e.s); if (left <= 12) toast(`Stopped ${left} ${left === 1 ? 'step' : 'steps'} from the gate!`);
     }
   }
 
@@ -387,13 +389,43 @@ const Game = (() => {
       $('nightTitle').textContent = `Day ${S.day} held`; $('nKills').textContent = kills; $('nCoins').textContent = S.coins;
       $('nWall').textContent = Math.round(hp / CFG.castleHp * 100) + '%'; $('nNext').textContent = `Start day ${S.day + 1}`;
       $('nNote').textContent = S.day === 1 ? 'The town is stone now. Tomorrow you can upgrade your bow and every ballista.' : S.day === 2 ? 'Scouts report a warlord on the road tomorrow.' : `Best run so far: day ${best}.`;
+      if (rival && S.day === rival) $('nNote').textContent = `Level with your friend at ${days(rival)}. One more to beat them.`;
+      if (rival && S.day === rival + 1) $('nNote').textContent = `You beat your friend's ${days(rival)}! Send the challenge back.`;
+      setShare(S.day, `I held my castle for ${days(S.day)} in Crownhold. Can you beat that?`);
       S.day++; dayStart = JSON.stringify(S); store.set('save', S); mode = 'night'; panel('night');
     });
   }
   function lose() {
     mode = 'lost'; World.shake(1); Sound.lose(); Fx.rubble(0, 1, 3.4, 60); if (built.castle) built.castle.rotation.z = 0.09;
-    later(1.3, () => { $('lostNote').textContent = slain < total * 0.5 ? 'Coins only help once they are spent. Get the first ballistas up early.' : 'So close. Stay near the front of the column so your arrows never stop.'; $('lostBar').style.width = Math.round(slain / total * 100) + '%'; $('lostPct').textContent = `${slain} of ${total} raiders stopped`; panel('lost'); });
+    const got = kills, all = total, day = S.day, tries = store.get('tries') || {}, old = Math.min(tries[day] || 0, all);  // kills, not raiders who got in
+    if (got > old) { tries[day] = got; store.set('tries', tries); }
+    later(1.3, () => {
+      $('lostNote').textContent = got < all * 0.5 ? 'Coins only help once they are spent. Get the first ballistas up early.' : 'So close. Stay near the front of the column so your arrows never stop.';
+      $('lostBar').style.width = got / all * 100 + '%'; $('lostPct').textContent = `${got} of ${all} raiders stopped`;
+      $('lostMark').hidden = !old; $('lostMark').style.left = old / all * 100 + '%';
+      $('lostBest').textContent = !old ? '' : got > old ? `New best! ${got - old} more than before` : got === old ? 'Level with your best' : old - got <= all * 0.12 ? `Your best: ${old}. Only ${old - got} short!` : `Your best: ${old}`;
+      setShare(day - 1, day === 1 ? `Raiders took my castle after I stopped ${got} of them in Crownhold. Can you hold the first day?` : `I held my castle for ${days(day - 1)} in Crownhold. Can you beat that?`);
+      panel('lost');
+    });
   }
+  // ---- challenge a friend: the link carries the days to beat, e.g. ?beat=6 ----
+  const days = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+  const asked = /[?&]beat=(\d{1,3})(?:&|$)/.exec(location.search), rival = asked ? +asked[1] : 0;
+  let share = null;
+  function setShare(held, text) {
+    share = { text, url: CFG.url + (held > 0 ? `?beat=${held}` : '') };
+    for (const b of document.querySelectorAll('.share')) b.textContent = 'Challenge a friend';
+  }
+  async function challenge(b) {
+    const s = share; if (!s) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Crownhold', ...s }); return; } catch (err) { if (err.name === 'AbortError') return; }  // closed the sheet
+    }
+    try { await navigator.clipboard.writeText(`${s.text} ${s.url}`); b.textContent = 'Copied. Paste it to a friend'; }
+    catch { b.textContent = s.url.replace('https://', ''); }  // no clipboard either: show the address
+  }
+  for (const b of document.querySelectorAll('.share')) b.addEventListener('click', () => challenge(b));
+
   function pause(v) { if (mode !== 'play') return; paused = v; panel(v ? 'pause' : null); keys.clear(); }
   function mute() { const m = Sound.toggle(); $('mute').setAttribute('aria-pressed', m); $('mute').classList.toggle('muted', m); }
 
@@ -476,6 +508,8 @@ const Game = (() => {
   function hud(dt) {
     put('coinN', 't', S.coins, (e, x) => { e.textContent = x; }); put('dayN', 't', S.day, (e, x) => { e.textContent = 'Day ' + x; });
     put('castleBar', 'w', Math.round(hp / CFG.castleHp * 100), (e, x) => { e.style.width = x + '%'; e.classList.toggle('low', x <= 35); });
+    const danger = mode === 'play' && !paused && enemies.length > 0 && enemies[0].s > World.len - 10;  // sorted front first
+    put('castle', 'd', danger, (e, x) => e.classList.toggle('danger', x)); if (danger) Sound.heart();
     put('waveBar', 'w', Math.round(slain / total * 100), (e, x) => { e.style.width = x + '%'; });
     if (bumpT > 0) { bumpT = Math.max(0, bumpT - dt * 7); $('coinPill').style.transform = `scale(${1 + bumpT * 0.07})`; }
   }
@@ -511,6 +545,7 @@ const Game = (() => {
   const saved = store.get('save'), best = store.get('best');
   if (saved && saved.day > 1) { $('play').textContent = `Continue day ${saved.day}`; $('restart').hidden = false; }
   if (best) $('best').textContent = `Longest reign: ${best} ${best === 1 ? 'day' : 'days'}`;
+  if (rival) $('pitch').textContent = `Your friend held the castle for ${days(rival)}. Can you hold it longer?`;
   panel('title');
   document.fonts?.load('40px "Lilita One"').then(() => pads.forEach(p => { p.shown = -1; drawPad(p); })).catch(() => {});
   // Draw one of everything now, by day and by night, so no shader compiles mid-fight

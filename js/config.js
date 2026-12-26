@@ -35,17 +35,22 @@ const CFG = {
   giant: { speed: 1.75, slow: 0.62, r: 1.45, hp: day => Math.round(48 * (1 + 1.2 * Math.pow(day - 1, 1.5))), hit: 8, coins: 6 },
   warlord: { speed: 1.35, slow: 0.45, r: 2.1, hp: day => Math.round(300 * Math.pow(day - 1, 1.5)), hit: 20, coins: 30 },
 
+  // Ends day 1. Arrows do not slow him, so he gets close to the gate; whether he
+  // reaches it depends only on how much firepower the player has built.
+  breaker: { speed: 2.7, slow: 1, r: 1.6, hp: () => 132, hit: 8, coins: 12 },
+
   // From day 2 on: two upgrade pads at a time, cycling through this list.
   upgradeOrder: ['bow', 0, 1, 'bow', 2, 3],
   upgradeCost: n => Math.round(55 * Math.pow(1.12, n)),
 
-  // Steps: ['s', n] soldiers, ['g', n] giants, ['w', 1] warlord,
+  // Steps: ['s', n] soldiers, ['g', n] giants, ['w', 1] warlord, ['b', 1] gate breaker,
   //        ['clear', n] wait until n or fewer are alive, ['gap', seconds].
   waves(day) {
     if (day === 1) return [
       ['s', 50], ['g', 1], ['s', 56],
       ['clear', 16], ['gap', 1], ['g', 3], ['s', 74],
       ['clear', 18], ['gap', 1], ['g', 5], ['s', 140],
+      ['clear', 8], ['gap', 1.5], ['b', 1],
     ];
     const k = Math.min(1.7, 1 + 0.2 * (day - 2)), n = v => Math.round(v * k), w = [];
     w.push(['s', n(60)], ['g', 2], ['s', n(60)], ['clear', 14], ['gap', 1.5]);
@@ -56,6 +61,8 @@ const CFG = {
     return w;
   },
   maxAlive: 340,
+
+  url: 'https://mustafa-a-khan.github.io/crownhold/',   // the address players share
 };
 
 const PAL = {

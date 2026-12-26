@@ -35,7 +35,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .meter div { flex: 1; height: 11px; border-radius: 5px; background: #14141c; overflow: hidden; }
 .meter i, .prog i { display: block; height: 100%; width: 100%; border-radius: 5px; background: #3b82ff; transition: width .25s; }
 .meter i.low { background: #ff4a3d; } .meter.wave i { background: #f0353b; width: 0; }
-.meter.hit { animation: hit .3s; }
+.meter.danger { border-color: #ff5a4d; animation: beat .5s infinite alternate; } .meter.hit { animation: hit .3s; }
+@keyframes beat { to { transform: scale(1.06); } }
 @keyframes hit { 30% { transform: translateX(-5px); border-color: #ff5a4d; } 65% { transform: translateX(5px); } }
 
 #toast { position: fixed; left: 50%; top: 21%; transform: translate(-50%, -12px); opacity: 0; transition: .25s; pointer-events: none; font-size: clamp(24px, 5vmin, 36px); text-align: center; line-height: 1.1; width: max-content; max-width: 92vw; text-shadow: 0 3px 0 #0a2468, 0 0 14px #0a246899; }
@@ -64,5 +65,9 @@ h1, h2 { font-weight: 400; line-height: 1; margin: 0; }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; } dl div { background: #0c1f5e8c; border-radius: 13px; padding: 9px 4px; }
 dt { font-size: 15px; color: #c6d5ff; } dd { margin: 0; font-size: 28px; line-height: 1.1; }
 .prog { height: 16px; border-radius: 8px; background: #4e070c; overflow: hidden; margin-bottom: 8px; } .prog i { background: var(--gold); width: 0; }
+.track { position: relative; margin-top: 34px; }
+#lostMark { position: absolute; top: -5px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: #fff; }
+#lostMark span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 400; line-height: 1.2; }
+#lost .card #lostPct { margin-bottom: 4px; } #lost .card #lostBest { color: #ffd45a; } #lostBest:empty { display: none; }
 @media (max-height: 520px) { .crown { width: 60px; } .title h1 { font-size: 52px; } .title p { margin: 6px auto 10px; } .mast { padding-bottom: 14px; } .title small { margin-top: 4px; } .card { padding: 14px 20px 18px; } .card h2 { font-size: 30px; margin-bottom: 10px; } .big { min-height: 48px; font-size: 23px; } }
-@media (prefers-reduced-motion: reduce) { .meter.hit { animation: none; } #toast, #hint { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .meter.hit, .meter.danger { animation: none; } #toast, #hint { transition: none; } }

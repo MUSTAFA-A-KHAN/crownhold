@@ -73,6 +73,7 @@ const Sound = (() => {
     },
     horn() { if (ready('horn', 1)) { tone('sawtooth', 146, 147, 0.55, 0.1); tone('sawtooth', 220, 221, 0.9, 0.1, 0.4); tone('sawtooth', 110, 110, 0.9, 0.1, 0.4); } },
     hurt() { if (ready('hurt', 0.12)) { tone('square', 190, 60, 0.22, 0.2); noise(400, 0.7, 0.2, 0.5, 0, 'lowpass'); } },
+    heart() { if (ready('heart', 0.5)) { tone('sine', 72, 40, 0.13, 0.5); tone('sine', 62, 36, 0.16, 0.4, 0.17); } },
     win() { if (ready('win', 1)) [392, 523, 659, 784, 1047].forEach((f, i) => { tone('triangle', f, f, 0.5, 0.17, i * 0.13); tone('sine', f / 2, f / 2, 0.5, 0.12, i * 0.13); }); },
     lose() { if (ready('lose', 1)) [330, 294, 247, 165].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.45, 0.12, i * 0.22)); },
   };

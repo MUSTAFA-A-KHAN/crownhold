@@ -80,10 +80,11 @@ const Models = (() => {
     cyl(0.25, 0.25, 0.09, 7, P.iron, [-0.42, 0.56, 0.16], [Math.PI / 2, 0, 0.35]),
   ]);
 
-  function giant(big) {
+  function giant(kind) {
+    const big = kind === 'w', breaker = kind === 'b';
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0xffffff, emissiveIntensity: 0 });
     const g = new THREE.Group(), body = new THREE.Group();
-    const tunic = big ? 0x5b1a6e : 0xd31a22, tunicD = big ? 0x3d1150 : 0x98101a;
+    const tunic = big ? 0x5b1a6e : breaker ? 0x343a52 : 0xd31a22, tunicD = big ? 0x3d1150 : breaker ? 0xf08a1c : 0x98101a;
     body.add(mesh([
       cyl(0.72, 1.12, 1.35, 9, tunic, [0, 1.35, 0]),
       cyl(1.14, 1.0, 0.35, 9, P.iron, [0, 0.72, 0]),
@@ -113,7 +114,7 @@ const Models = (() => {
     const leg = sx => { const l = mesh([cyl(0.34, 0.4, 0.62, 7, 0x4a2a2e, [0, 0, 0]), box(0.56, 0.22, 0.8, P.iron, [0, -0.3, 0.12])], m); l.position.set(sx * 0.5, 0.42, 0); return l; };
     const legL = leg(-1), legR = leg(1);
     g.add(body, legL, legR);
-    g.scale.setScalar(big ? 1.5 : 1.0);
+    g.scale.setScalar(big ? 1.5 : breaker ? 1.15 : 1.0);
     g.userData = { mat: m, body, armL, armR, legL, legR };
     return g;
   }

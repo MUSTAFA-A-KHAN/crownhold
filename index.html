@@ -44,7 +44,7 @@
   <div class="mast">
     <svg class="crown" viewBox="0 0 120 70"><path d="M8 66h104l8-52-30 20L60 2 30 34 0 14z" fill="#b87310"/><path d="M12 60h96l7-40-27 18L60 9 32 38 5 20z" fill="#f6b21f"/><path d="M12 60h96l1.500-9h-99z" fill="#ffd45a"/><circle cx="60" cy="46" r="6" fill="#1650d8"/></svg>
     <h1>Crownhold</h1>
-    <p>One king, one road, one very long column of raiders.</p>
+    <p id="pitch">One king, one road, one very long column of raiders.</p>
     <button class="big" id="play">Play</button>
     <button class="plain" id="restart" hidden>Start over from day 1</button>
     <small id="best"></small>
@@ -54,11 +54,11 @@
 <section class="panel" id="night" hidden>
   <div class="card low"><h2 id="nightTitle">Day 1 held</h2>
     <dl><div><dt>Raiders</dt><dd id="nKills">0</dd></div><div><dt>Coins</dt><dd id="nCoins">0</dd></div><div><dt>Castle</dt><dd id="nWall">100%</dd></div></dl>
-    <p id="nNote"></p><button class="big" id="nNext">Start day 2</button></div>
+    <p id="nNote"></p><button class="big" id="nNext">Start day 2</button><button class="plain share">Challenge a friend</button></div>
 </section>
 
 <section class="panel dim" id="lost" hidden>
-  <div class="card red"><h2>The castle fell</h2><div class="prog"><i id="lostBar"></i></div><p id="lostPct"></p><p id="lostNote"></p><button class="big" id="retry">Try the day again</button></div>
+  <div class="card red"><h2>The castle fell</h2><div class="track"><div class="prog"><i id="lostBar"></i></div><b id="lostMark" hidden><span>Best</span></b></div><p id="lostPct"></p><p id="lostBest"></p><p id="lostNote"></p><button class="big" id="retry">Try the day again</button><button class="plain share">Challenge a friend</button></div>
 </section>
 
 <section class="panel dim" id="pause" hidden>

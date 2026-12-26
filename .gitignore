@@ -1,0 +1,4 @@
+# Screen recordings and local tool settings stay off the public repo
+*.mp4
+*.mov
+.claude/

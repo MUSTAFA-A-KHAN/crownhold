@@ -70,6 +70,7 @@ const Ad = (() => {
   const walk = (dx, dz) => { G.stick.x = dx; G.stick.y = dz; };
 
   const DAY = (day, towers, bow, castleUp, coins) => ({ day, towers, bow, castleUp, coins, up: [], upNext: 0 });
+  const wideP = innerWidth / innerHeight > 1.5;
   const w = (a, b) => tall ? b : a;           // wide value, tall value
 
   // ---- the shots -------------------------------------------------------------------
@@ -138,7 +139,12 @@ const Ad = (() => {
     { id: 'finale', a: 25.5, b: 31.5, save: DAY(3, [0, 0, 0, 0], 2, true, 50), sun: 28, noPads: true,
       setup() { idle(); script(); run(4.6); king(w(-2.7, -1.5), w(8.2, 6.6), -0.1); },
       frame() { H.face = w(-0.2, 0); },
-      cam: k => ({ p: mix(w([-4.9, 1.6, 15.4], [-1.4, 3.4, 21]), w([-5.4, 2.6, 18.4], [-1.4, 5.0, 24]), out3(k * 0.8)), l: mix(w([-5.4, 2.7, 1], [-0.9, 4.2, 1]), w([-5.2, 2.9, 1], [-0.9, 4.4, 0]), out3(k * 0.8)), f: w(40, 46) }) },
+      cam: k => ({ p: mix(w([-4.9, 1.6, 15.4], [-1.4, 3.4, 21]), w([-5.4, 2.6, 18.4], [-1.4, 5.0, 25.5]), out3(k * 0.8)), l: mix(w([-5.4, 2.7, 1], [-0.9, 6.0, 1]), w([-5.2, 2.9, 1], [-0.9, 6.9, 0]), out3(k * 0.8)), f: w(40, 46) }) },
+
+    { id: 'poster', a: 100, b: 101, save: DAY(3, [2, 2, 2, 2], 2, false, 4), sun: 22, star: 0.01, noPads: true, poster: true,
+      setup() { king(-0.6, 18.3, 0); horde(230, sOf(7.6)); run(0.3); king(-0.6, 18.3, 0); G.enemies.forEach(e => { if (e.label) e.label.style.visibility = 'hidden'; }); },
+      frame() { king(-0.6, 18.3, 0); H.face = Math.atan2(-4.3, 4.6); },
+      cam: () => wideP ? { p: [-4.4, 2.6, 23.2], l: [0.2, 2.0, 15.4], f: 41 } : tall ? { p: [-4.0, 3.4, 23.6], l: innerHeight / innerWidth > 1.5 ? [3.0, 3.1, 15.6] : [2.0, 3.0, 15.2], f: innerHeight / innerWidth > 1.5 ? 56 : 50 } : { p: [-4.6, 3.0, 23.6], l: [1.0, 3.0, 15.2], f: 44 } },
   ];
 
   // ---- on-screen words -----------------------------------------------------------------
@@ -149,22 +155,29 @@ const Ad = (() => {
     #hud.no{display:none!important}
     #coinPill{zoom:${tall ? 1.9 : 1.75}}
     .hp{font-size:${tall ? 74 : 62}px!important;color:#fff!important;-webkit-text-stroke:0!important;text-shadow:${[[4,0],[-4,0],[0,4],[0,-4],[3,3],[-3,3],[3,-3],[-3,-3],[0,8]].map(([x, y]) => `${x}px ${y}px 0 #8d1420`).join(',')}!important}.hp.boss{font-size:${tall ? 118 : 104}px!important;margin-top:${tall ? -120 : -92}px}
-    #cap{position:fixed;left:0;right:0;${tall ? 'top:69%' : 'bottom:7.5%'};display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .26em;padding:0 5%;font-size:${tall ? 104 : 92}px;line-height:1.04;text-align:center;z-index:5}
+    #cap{position:fixed;left:0;right:0;${tall ? 'top:59%' : 'bottom:7.5%'};display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .26em;padding:0 5%;font-size:${tall ? 104 : 92}px;line-height:1.04;text-align:center;z-index:5}
     #cap span{display:inline-block;color:#fff;-webkit-text-stroke:${tall ? 15 : 13}px #101a3d;paint-order:stroke fill;filter:drop-shadow(0 7px 0 #101a3d);transform-origin:50% 80%}
     #cap .g{color:#ffc52e}#cap .r{color:#ffc52e}
     #flash,#fade{position:fixed;inset:0;z-index:8;pointer-events:none}#flash{background:#fff}#fade{background:#0a0610;z-index:9}
     #vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(120% 105% at 50% 46%,#0000 58%,#12060a8c 100%)}
     #end{position:fixed;inset:0;z-index:6;text-align:center}
     #end>*{position:absolute;left:${tall ? 50 : 28.5}%;transform-origin:50% 50%;white-space:nowrap}
-    #end svg{width:${tall ? 330 : 250}px;top:${tall ? '9%' : '12%'}}
-    #end h1{font-size:${tall ? 206 : 190}px;letter-spacing:0;top:${tall ? '19%' : '27%'};color:#fff;text-shadow:0 14px 0 #0c3390,0 22px 44px #000a}
-    #end .ask{font-size:${tall ? 74 : 66}px;top:${tall ? '31%' : '47.5%'};color:#ffe3b0;text-shadow:0 5px 0 #1b0d18,0 0 26px #000b}
-    #end .cta{top:${tall ? '78.5%' : '60%'};font-size:${tall ? 92 : 80}px;line-height:1;color:#4b2600;background:#f6b21f;border-radius:36px;padding:${tall ? '34px 82px 40px' : '27px 74px 33px'};box-shadow:inset 0 8px 0 #ffd768,0 13px 0 #a9670a,0 26px 60px #0008}
-    #end .url{top:${tall ? '87.5%' : '78%'};font-size:${tall ? 46 : 42}px;color:#fff;text-shadow:0 4px 0 #1b0d18,0 0 22px #000}`;
+    #end svg{width:${tall ? 270 : 250}px;top:${tall ? '14%' : '12%'}}
+    #end h1{font-size:${tall ? 206 : 190}px;letter-spacing:0;top:${tall ? '21.5%' : '27%'};color:#fff;text-shadow:0 14px 0 #0c3390,0 22px 44px #000a}
+    #end .ask{font-size:${tall ? 74 : 66}px;top:${tall ? '33%' : '47.5%'};color:#ffe3b0;text-shadow:0 5px 0 #1b0d18,0 0 26px #000b}
+    #end .cta{top:${tall ? '39.5%' : '60%'};font-size:${tall ? 92 : 80}px;line-height:1;color:#4b2600;background:#f6b21f;border-radius:36px;padding:${tall ? '34px 82px 40px' : '27px 74px 33px'};box-shadow:inset 0 8px 0 #ffd768,0 13px 0 #a9670a,0 26px 60px #0008}
+    #end .url{top:${tall ? '48.8%' : '78%'};font-size:${tall ? 48 : 42}px;color:#fff;text-shadow:0 4px 0 #1b0d18,0 0 22px #000}`;
+  css.textContent += `
+    #post{position:fixed;inset:0;z-index:7;text-align:center;font-size:${wideP ? innerWidth * 0.0095 : Math.min(innerWidth, innerHeight) * 0.0128}px}
+    #post>div{position:absolute;${wideP ? 'left:5%;top:50%;transform:translateY(-50%)' : `left:0;right:0;top:${innerHeight / innerWidth > 1.5 ? 15.5 : 5}%`}}
+    #post svg{width:14em;display:block;margin:0 auto -.6em}#post h1{-webkit-text-stroke:.09em #101a3d;paint-order:stroke fill;font-size:${wideP ? 9.6 : tall ? 15.5 : 13}em;line-height:1.1;margin:0;letter-spacing:0;color:#fff;filter:drop-shadow(0 .07em 0 #0c3390)}
+    #post p{margin:.15em 0 0;font-size:${wideP ? 3.7 : 5.4}em;color:#fff;-webkit-text-stroke:.17em #101a3d;paint-order:stroke fill}
+    #post b{display:inline-block;font-weight:400;font-size:${wideP ? 4 : 5}em;line-height:1;margin-top:.7em;color:#4b2600;background:#f6b21f;border-radius:.4em;padding:.4em .9em .46em;box-shadow:inset 0 .09em 0 #ffd768,0 .14em 0 #a9670a}`;
   document.head.append(css);
   const add = (id, html = '') => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; document.body.append(e); return e; };
   add('vig'); const cap = add('cap'), flash = add('flash'), fade = add('fade');
   const end = add('end', `${document.querySelector('.crown').outerHTML}<h1>Crownhold</h1><div class="ask">Can you keep the crown?</div><div class="cta">Play free</div><div class="url">mustafa-a-khan.github.io/crownhold</div>`);
+  const post = add('post', `<div>${document.querySelector('.crown').outerHTML}<h1>Crownhold</h1><p>Can you keep the crown?</p>${wideP || (tall && innerHeight / innerWidth < 1.5) ? '<b>Play free</b>' : ''}</div>`);
   const HOT = { king: 'g', gold: 'g', firepower: 'g', bigger: 'g', stone: 'g', fortress: 'g', angry: 'r', raiders: 'r', giants: 'r' };
   let captions = [], shown = null;
   const back = k => { k = clamp(k); const c = 2.2; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
@@ -177,7 +190,7 @@ const Ad = (() => {
     if (c) c.words.forEach(([, at], i) => { const k = (T - c.t - at) / 0.17, e = cap.children[i]; e.style.opacity = k > 0 ? 1 : 0; e.style.transform = k > 0 ? `scale(${(0.45 + 0.55 * back(k)).toFixed(3)}) rotate(${((1 - clamp(k)) * -5).toFixed(2)}deg)` : ''; });
   }
   function card(T) {
-    end.style.display = T >= 25.5 ? '' : 'none'; if (T < 25.5) return;
+    post.style.display = shot.poster ? '' : 'none'; end.style.display = T >= 25.5 && !shot.poster ? '' : 'none'; if (T < 25.5 || shot.poster) return;
     const [svg, h1, ask, cta, url] = end.children, put = (e, t0, from, dy = 0) => { const k = (T - t0) / 0.28; e.style.opacity = clamp(k * 3); e.style.transform = `translate(-50%,${((1 - out3(k)) * dy).toFixed(1)}px) scale(${(from + (1 - from) * back(k)).toFixed(4)})`; };
     put(h1, 26, 2.1); put(svg, 26.12, 0.3, -260); put(ask, Ad.marks.ask, 0.7, 30); put(cta, Ad.marks.cta, 0.4, 60); put(url, Ad.marks.cta + 0.35, 0.9, 24);
     if (T > Ad.marks.cta + 0.4) { const p = Math.max(0, Math.sin((T - Ad.marks.cta) * Math.PI * 2)); cta.style.transform = `translate(-50%,0) scale(${1 + 0.045 * p * p})`; }
@@ -224,7 +237,7 @@ const Ad = (() => {
       G.drawAll(dt * (s.speed || 1)); if (!dt) G.drawAll(0);
       const T = s.a + t; words(T); card(T);
       let fl = 0; for (const [h, a] of HITS) if (T >= h - 0.001 && T < h + 0.2) fl = Math.max(fl, a * Math.pow(1 - (T - h) / 0.2, 2) * 0.8);
-      flash.style.opacity = fl.toFixed(3); fade.style.opacity = Math.max(clamp(1 - T / 0.35), clamp((T - 30.9) / 0.55)).toFixed(3);
+      flash.style.opacity = fl.toFixed(3); fade.style.opacity = Math.max(clamp(1 - T / 0.35), shot.poster ? 0 : clamp((T - 30.9) / 0.55)).toFixed(3);
     },
     sounds: () => sounds,
   };

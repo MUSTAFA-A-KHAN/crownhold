@@ -1,9 +1,10 @@
 // Films the shots in director.js with headless Chrome, one simulated frame at a time.
 // node film.mjs <out dir> <wide|tall> <shot,shot|all> [--stills t1,t2]  (t = seconds into the shot)
+// posters: node film.mjs <out dir> <tall|post|og|itch> poster --stills 0.5
 import { spawn } from 'node:child_process';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
-const [outDir, fmt, which, flag, arg] = process.argv.slice(2), FPS = 60, [W, H] = fmt === 'tall' ? [1080, 1920] : [1920, 1080];
+const [outDir, fmt, which, flag, arg] = process.argv.slice(2), FPS = 60, [W, H] = { wide: [1920, 1080], tall: [1080, 1920], og: [1200, 630], post: [1080, 1350], itch: [1260, 1000] }[fmt];
 const edit = JSON.parse(fs.readFileSync(path.join(here, 'edit.json'), 'utf8')), stills = flag === '--stills' ? arg.split(',').map(Number) : null;
 fs.mkdirSync(outDir, { recursive: true });
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
@@ -35,7 +36,7 @@ try {
     const dur = await js(`Ad.begin(${JSON.stringify(s)},${JSON.stringify(edit.captions)},${JSON.stringify(edit.marks)})`), n = Math.round(dur * FPS), t0 = Date.now();
     const shoot = async q => Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: q, optimizeForSpeed: true })).data, 'base64');
     if (stills) {
-      let i = 0; for (const t of stills) { while (i < Math.min(n - 1, Math.round(t * FPS))) { i++; await js(`Ad.seek(${i / FPS},${1 / FPS})`); } fs.writeFileSync(path.join(outDir, `${fmt}-${s}-${t}.jpg`), await shoot(88)); }
+      let i = 0; for (const t of stills) { while (i < Math.min(n - 1, Math.round(t * FPS))) { i++; await js(`Ad.seek(${i / FPS},${1 / FPS})`); } fs.writeFileSync(path.join(outDir, `${fmt}-${s}-${t}.jpg`), await shoot(92)); }
       continue;
     }
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', `${FPS}`, '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '13', '-pix_fmt', 'yuv420p', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', path.join(outDir, `${fmt}-${s}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
